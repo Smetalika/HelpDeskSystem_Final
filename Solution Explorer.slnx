@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="HelpDesk.ConsoleTest/HelpDesk.ConsoleTest.csproj" Id="990a71a5-79ba-4cb9-9e02-266c148772c9" />
+  <Project Path="HelpDesk.Core/HelpDesk.Core.csproj" />
+  <Project Path="HelpDesk.Data/HelpDesk.Data.csproj" />
+  <Project Path="HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj" />
+  <Project Path="HelpDesk/HelpDesk.csproj" Id="ad56bf0a-5939-40c1-a799-1028411e4f1b" />
+</Solution>
