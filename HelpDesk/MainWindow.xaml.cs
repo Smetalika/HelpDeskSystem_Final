@@ -4,11 +4,13 @@ using HelpDesk.Core.Services;
 using System;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace HelpDesk
 {
     public partial class MainWindow : Window
     {
+        private List<Ticket> _allTickets = new List<Ticket>();
         private readonly ITicketRepository _ticketRepo;
         private readonly TicketService _ticketService;
         private readonly IEmployeeRepository _employeeRepo; 
@@ -56,9 +58,10 @@ namespace HelpDesk
             try
             {
                 StatusText.Text = "Загрузка...";
-                var tickets = (await _ticketRepo.GetAllAsync()).ToList();
-                TicketsGrid.ItemsSource = tickets;
-                StatusText.Text = $"Загружено заявок: {tickets.Count}";
+                _allTickets = (await _ticketRepo.GetAllAsync()).ToList();
+                ApplyFilters();
+
+                StatusText.Text = $"Загружено заявок: {_allTickets.Count}";
             }
             catch (Exception ex)
             {
@@ -188,6 +191,29 @@ namespace HelpDesk
             {
                 MessageBox.Show($"Ошибка: {ex.Message}");
             }
+        }
+        private void ApplyFilters()
+        {
+            var filtered = _allTickets.AsEnumerable();
+            if (CmbFilterStatus.SelectedItem is System.Windows.Controls.ComboBoxItem statusItem && statusItem.Content.ToString() != "Все")
+            {
+                string statusText = statusItem.Content.ToString();
+                filtered = filtered.Where(t => t.Status.ToString() == statusText);
+            }
+            if (CmbFilterPriority.SelectedItem is System.Windows.Controls.ComboBoxItem priorityItem && priorityItem.Content.ToString() != "Все")
+            {
+                string priorityText = priorityItem.Content.ToString();
+                filtered = filtered.Where(t => t.Priority.ToString() == priorityText);
+            }
+            TicketsGrid.ItemsSource = filtered.ToList();
+        }
+        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_allTickets == null || _allTickets.Count == 0)
+            {
+                return;
+            }
+            ApplyFilters();
         }
     }
 }

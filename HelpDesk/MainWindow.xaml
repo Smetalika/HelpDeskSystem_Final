@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:HelpDesk"
         mc:Ignorable="d"
-        Title="Учёт заявок на ремонт оборудования" Height="650" Width="1000">
+        Title="Учёт заявок на ремонт оборудования" Height="650" Width="1200">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -22,11 +22,9 @@
                 <TextBlock Text="Описание:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <TextBox x:Name="TxtDescription" Width="150" Margin="0,0,10,0"/>
 
-                <!-- ДОБАВЛЯЕМ ВЫБОР АВТОРА -->
                 <TextBlock Text="Автор:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <ComboBox x:Name="CmbAuthor" Width="130" Margin="0,0,10,0" DisplayMemberPath="FullName"/>
 
-                <!-- ДОБАВЛЯЕМ ВЫБОР ОБОРУДОВАНИЯ -->
                 <TextBlock Text="Оборудование:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <ComboBox x:Name="CmbEquipment" Width="130" Margin="0,0,10,0" DisplayMemberPath="Name"/>
 
@@ -41,9 +39,11 @@
                 <Button Content="Создать" Click="BtnCreate_Click" Width="80" Height="25"/>
             </StackPanel>
         </GroupBox>
+        
         <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,10">
             <Button Content="Обновить список" Click="BtnRefresh_Click" Width="120" Height="30" Margin="0,0,10,0"/>
             <TextBlock Text="Новый статус:" VerticalAlignment="Center" Margin="10,0,5,0"/>
+            
             <ComboBox x:Name="CmbStatus" Width="120" Margin="0,0,10,0">
                 <ComboBoxItem Content="New"/>
                 <ComboBoxItem Content="InProgress"/>
@@ -51,7 +51,24 @@
                 <ComboBoxItem Content="Closed"/>
                 <ComboBoxItem Content="Cancelled"/>
             </ComboBox>
-            
+            <TextBlock Text="Фильтр по статусу:" VerticalAlignment="Center" Margin="10,0,5,0"/>
+            <ComboBox x:Name="CmbFilterStatus" Width="100" Margin="0,0,10,0" SelectionChanged="Filter_Changed">
+                <ComboBoxItem Content="Все" IsSelected="True"/>
+                <ComboBoxItem Content="New"/>
+                <ComboBoxItem Content="InProgress"/>
+                <ComboBoxItem Content="Resolved"/>
+                <ComboBoxItem Content="Closed"/>
+                <ComboBoxItem Content="Cancelled"/>
+            </ComboBox>
+
+            <TextBlock Text="Приоритет:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <ComboBox x:Name="CmbFilterPriority" Width="100" Margin="0,0,10,0" SelectionChanged="Filter_Changed">
+                <ComboBoxItem Content="Все" IsSelected="True"/>
+                <ComboBoxItem Content="Low"/>
+                <ComboBoxItem Content="Normal"/>
+                <ComboBoxItem Content="High"/>
+                <ComboBoxItem Content="Critical"/>
+            </ComboBox>
             <Button Content="Сменить статус" Click="BtnChangeStatus_Click" Width="120" Height="30"/>
             <Button Content="История заявки" Click="BtnShowHistory_Click" Width="120" Height="30" Margin="10,0,0,0"/>
             <Button Content="Просроченные" Click="BtnOverdue_Click" Width="120" Height="30" Margin="10,0,0,0"/>

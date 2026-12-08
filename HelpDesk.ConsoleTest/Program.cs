@@ -12,7 +12,7 @@ namespace HelpDesk.ConsoleTest
     {
         static async Task Main(string[] args)
         {
-            string connectionString = "Host=localhost;Port=5432;Database=Project_helpdesk;Username=postgres;Password=ваш_пароль;Include Error Detail=true";
+            string connectionString = "Host=loclhost;Port=5432;Database=Project_helpdesk;Username=postgres;;Include Error Detail=true";
 
             var factory = new DbConnectionFactory(connectionString);
             var ticketRepo = new TicketRepository(factory);
@@ -36,15 +36,15 @@ namespace HelpDesk.ConsoleTest
                 };
 
                 int newId = await service.CreateTicketAsync(newTicket);
-                Console.WriteLine($"   Успех! Создана заявка с ID: {newId}");
+                Console.WriteLine($"Успех! Создана заявка с ID: {newId}");
 
                 Console.WriteLine("\n3. Тест смены статуса (ChangeStatus):");
                 await service.ChangeStatusAsync(newId, Status.InProgress, 1);
-                Console.WriteLine($"   Статус заявки {newId} успешно изменен на InProgress!");
+                Console.WriteLine($"Статус заявки {newId} успешно изменен на InProgress!");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"   ОШИБКА: {ex.Message}");
+                Console.WriteLine($"ОШИБКА: {ex.Message}");
             }
 
             Console.WriteLine("\nНажмите любую клавишу для выхода...");
