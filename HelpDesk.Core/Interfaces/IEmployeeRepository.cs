@@ -13,5 +13,6 @@ namespace HelpDesk.Core.Interfaces
     {
         Task<Employee?> GetByIdAsync(int id);
         Task SoftDeleteAsync(int id);
+        Task<IEnumerable<Employee>> GetAllAsync();
     }
 }

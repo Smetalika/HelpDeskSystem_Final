@@ -17,14 +17,10 @@ namespace HelpDesk
         {
             base.OnStartup(e);
 
-            // 1. Читаем строку подключения из appsettings.json
-            var builder = new ConfigurationBuilder()
-                .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+            var builder = new ConfigurationBuilder().SetBasePath(AppDomain.CurrentDomain.BaseDirectory).AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
             var configuration = builder.Build();
             string connectionString = configuration.GetConnectionString("HelpDesk") ?? throw new Exception("Строка подключения не найдена!");
 
-            // 2. Настраиваем DI (Dependency Injection)
             var serviceCollection = new ServiceCollection();
 
             serviceCollection.AddSingleton(new DbConnectionFactory(connectionString));
@@ -33,14 +29,14 @@ namespace HelpDesk
             serviceCollection.AddTransient<StatusTransitionValidator>();
             serviceCollection.AddTransient<TicketService>();
             serviceCollection.AddTransient<MainWindow>();
+            serviceCollection.AddTransient<IEquipmentRepository, EquipmentRepository>();
 
             ServiceProvider = serviceCollection.BuildServiceProvider();
 
             var ticketRepo = ServiceProvider.GetRequiredService<ITicketRepository>();
             var ticketService = ServiceProvider.GetRequiredService<TicketService>();
 
-            // Создаем окно вручную, передавая параметры
-            var mainWindow = new MainWindow(ticketRepo, ticketService);
+            var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
         }
     }

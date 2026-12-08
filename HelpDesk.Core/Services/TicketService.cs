@@ -30,16 +30,25 @@ namespace HelpDesk.Core.Services
         public async Task<int> CreateTicketAsync(Ticket ticket)
         {
             if (string.IsNullOrWhiteSpace(ticket.Title))
+            {
                 throw new DomainException("Заголовок не может быть пустым.");
+            }    
 
             if (ticket.Title.Length > 200)
+            {
                 throw new DomainException("Заголовок не может превышать 200 символов.");
 
+            }
+
             if (ticket.Description?.Length > 2000)
+            {
                 throw new DomainException("Описание не может превышать 2000 символов.");
+            }
 
             if (!Enum.IsDefined(typeof(Priority), ticket.Priority))
+            {
                 throw new DomainException("Неизвестный приоритет.");
+            }
 
             ticket.Status = Status.New;
             ticket.CreatedAt = DateTimeOffset.UtcNow;
@@ -62,10 +71,15 @@ namespace HelpDesk.Core.Services
         {
             var ticket = await _ticketRepo.GetByIdAsync(ticketId);
             if (ticket == null)
+            {
                 throw new NotFoundException($"Заявка с ID {ticketId} не найдена.");
+            }
 
             if (!_validator.IsTransitionAllowed(ticket.Status, newStatus))
+            {
                 throw new DomainException($"Недопустимый переход статуса: {ticket.Status} -> {newStatus}.");
+
+            }
 
             var oldStatus = ticket.Status;
 
@@ -88,7 +102,7 @@ namespace HelpDesk.Core.Services
             if (employee == null)
                 throw new NotFoundException($"Сотрудник с ID {employeeId} не найден.");
 
-            // TODO: Проверка на наличие незакрытых заявок (добавим позже)
+            // TODO: Проверка на наличие незакрытых заявок 
 
             await _employeeRepo.SoftDeleteAsync(employeeId);
         }

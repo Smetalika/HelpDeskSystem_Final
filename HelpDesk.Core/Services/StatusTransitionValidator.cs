@@ -11,11 +11,9 @@ public class StatusTransitionValidator
 {
     public bool IsTransitionAllowed(Status from, Status to)
     {
-        // Терминальные статусы: из них переходить никуда нельзя
         if (from == Status.Closed || from == Status.Cancelled)
             return false;
 
-        // Если статус не меняется — это не переход
         if (from == to)
             return false;
 

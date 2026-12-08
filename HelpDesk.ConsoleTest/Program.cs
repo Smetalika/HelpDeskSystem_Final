@@ -32,7 +32,7 @@ namespace HelpDesk.ConsoleTest
                     EquipmentId = 1,
                     Title = "Тестовая заявка",
                     Description = "Проверка Dapper",
-                    Priority = Priority.High // Передаем Enum
+                    Priority = Priority.High 
                 };
 
                 int newId = await service.CreateTicketAsync(newTicket);

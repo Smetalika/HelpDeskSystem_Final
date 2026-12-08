@@ -44,15 +44,14 @@ namespace HelpDesk.Data.Repositories
                 VALUES (@AuthorId, @EquipmentId, @AssigneeId, @Title, @Description, @Priority, @Status, @CreatedAt)
                 RETURNING id;";
 
-            // Используем DynamicParameters — это самый надежный способ
             var parameters = new DynamicParameters();
             parameters.Add("AuthorId", ticket.AuthorId);
             parameters.Add("EquipmentId", ticket.EquipmentId);
             parameters.Add("AssigneeId", ticket.AssigneeId);
             parameters.Add("Title", ticket.Title);
             parameters.Add("Description", ticket.Description);
-            parameters.Add("Priority", ticket.Priority.ToString()); // Строго строка
-            parameters.Add("Status", ticket.Status.ToString());     // Строго строка
+            parameters.Add("Priority", ticket.Priority.ToString()); 
+            parameters.Add("Status", ticket.Status.ToString()); 
             parameters.Add("CreatedAt", ticket.CreatedAt);
 
             return await connection.ExecuteScalarAsync<int>(sql, parameters);
@@ -93,13 +92,13 @@ namespace HelpDesk.Data.Repositories
             var parameters = new DynamicParameters();
             parameters.Add("TicketId", history.TicketId);
 
-            // Внимание: FromStatus может быть null (когда заявка только создается)
+            
             if (history.FromStatus.HasValue)
                 parameters.Add("FromStatus", history.FromStatus.Value.ToString());
             else
                 parameters.Add("FromStatus", null);
 
-            parameters.Add("ToStatus", history.ToStatus.ToString()); // Передаем как строку!
+            parameters.Add("ToStatus", history.ToStatus.ToString()); 
             parameters.Add("ChangedAt", history.ChangedAt);
             parameters.Add("ChangedBy", history.ChangedBy);
 
@@ -124,7 +123,6 @@ namespace HelpDesk.Data.Repositories
             return await connection.QueryAsync<StatusHistory>(sql, new { TicketId = ticketId });
         }
 
-        // --- ДОБАВЛЕННЫЕ МЕТОДЫ ---
 
         public async Task<IEnumerable<Ticket>> GetAllAsync()
         {
