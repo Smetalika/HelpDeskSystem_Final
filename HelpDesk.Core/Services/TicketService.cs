@@ -100,10 +100,18 @@ namespace HelpDesk.Core.Services
         {
             var employee = await _employeeRepo.GetByIdAsync(employeeId);
             if (employee == null)
+            {
                 throw new NotFoundException($"Сотрудник с ID {employeeId} не найден.");
+            }
 
-            // TODO: Проверка на наличие незакрытых заявок 
+            //проверка на наличие незакрытых заявок (для TC-15)
+            var allTickets = await _ticketRepo.GetAllAsync();
+            var activeTickets = allTickets.Where(t => (t.AuthorId == employeeId || t.AssigneeId == employeeId) &&t.Status != Status.Closed &&t.Status != Status.Cancelled).ToList();
 
+            if (activeTickets.Any())
+            {
+                throw new DomainException("Нельзя удалить сотрудника: у него есть незакрытые заявки.");
+            }    
             await _employeeRepo.SoftDeleteAsync(employeeId);
         }
     }
