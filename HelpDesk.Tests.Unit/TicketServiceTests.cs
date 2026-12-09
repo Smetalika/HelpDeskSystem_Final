@@ -2,19 +2,21 @@
 using HelpDesk.Core.Services;
 using HelpDesk.Tests.Unit.Fakes;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using Xunit;
 
 namespace HelpDesk.Tests.Unit
 {
     public class TicketServiceTests
     {
+        //фальшивые репозитории для тестов (вместо реальной БД)
         private readonly FakeTicketRepository _ticketRepo;
         private readonly FakeEmployeeRepository _employeeRepo;
+
+        //тестируемый сервис
         private readonly TicketService _sut;
 
+        //конструктор выполняется перед каждым тестом 
         public TicketServiceTests()
         {
             _ticketRepo = new FakeTicketRepository();
@@ -22,6 +24,7 @@ namespace HelpDesk.Tests.Unit
             _sut = new TicketService(_ticketRepo, _employeeRepo, new StatusTransitionValidator());
         }
 
+        //тест пустой заголовок должен вызывать ошибку
         [Fact]
         public async Task CreateTicket_EmptyTitle_ThrowsDomainException()
         {
@@ -35,6 +38,7 @@ namespace HelpDesk.Tests.Unit
             await Assert.ThrowsAsync<DomainException>(act);
         }
 
+        //тест описание длиннее 2000 символов должно вызывать ошибку
         [Fact]
         public async Task CreateTicket_DescriptionTooLong_ThrowsDomainException()
         {
@@ -49,6 +53,7 @@ namespace HelpDesk.Tests.Unit
             Assert.Contains("2000", ex.Message);
         }
 
+        //тест запрет перехода из Closed в New
         [Fact]
         public async Task ChangeStatus_ClosedToNew_ThrowsDomainException()
         {
@@ -64,6 +69,7 @@ namespace HelpDesk.Tests.Unit
             Assert.Contains("Недопустимый переход", ex.Message);
         }
 
+        //тест разрешенный переход меняет статус и пишет историю
         [Fact]
         public async Task ChangeStatus_ValidTransition_UpdatesStatusAndAddsHistory()
         {

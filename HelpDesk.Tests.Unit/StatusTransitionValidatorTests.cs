@@ -1,17 +1,15 @@
 ﻿using HelpDesk.Core.Models;
 using HelpDesk.Core.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Xunit;
 
 namespace HelpDesk.Tests.Unit
 {
     public class StatusTransitionValidatorTests
     {
+        //создаем экземпляр валидатора для всех тестов
         private readonly StatusTransitionValidator _sut = new();
 
+        //тесты, где переход разрешен (ожидаем true)
         [Theory]
         [InlineData(Status.New, Status.InProgress)]
         [InlineData(Status.New, Status.Cancelled)]
@@ -27,6 +25,7 @@ namespace HelpDesk.Tests.Unit
             Assert.True(result);
         }
 
+        //тесты, где переход запрещен (ожидаем false)
         [Theory]
         [InlineData(Status.Closed, Status.New)]
         [InlineData(Status.Closed, Status.InProgress)]
