@@ -9,6 +9,8 @@ namespace HelpDesk.Core.Services;
 
 public class SlaCalculator
 {
+    //Метод, который принимает 2 параметра: дата и время создания заявки, приоритет
+    //Вохвращает дедлайн
     public DateTimeOffset CalculateSlaDeadline(DateTimeOffset createdAt, Priority priority)
     {
         return priority switch
@@ -17,6 +19,8 @@ public class SlaCalculator
             Priority.High => createdAt.AddHours(8),
             Priority.Normal => createdAt.AddHours(24),
             Priority.Low => createdAt.AddHours(72),
+            //если в метод передадут приоритет, которого нет в перечислении,
+            //метод не сломается молча, а выбросит понятное исключение
             _ => throw new ArgumentOutOfRangeException(nameof(priority), "Неизвестный приоритет")
         };
     }

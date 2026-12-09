@@ -1,6 +1,7 @@
 ﻿using HelpDesk.Core.Interfaces;
 using HelpDesk.Core.Models;
 using HelpDesk.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
 using System.Windows;
@@ -10,12 +11,15 @@ namespace HelpDesk
 {
     public partial class MainWindow : Window
     {
-        private List<Ticket> _allTickets = new List<Ticket>();
         private readonly ITicketRepository _ticketRepo;
         private readonly TicketService _ticketService;
-        private readonly IEmployeeRepository _employeeRepo; 
+        private readonly IEmployeeRepository _employeeRepo;
         private readonly IEquipmentRepository _equipmentRepo;
 
+        //список всех заявок, чтобы фильтровать их в памяти
+        private List<Ticket> _allTickets = new List<Ticket>();
+
+        //конструктор, сюда DI передает все нужные репозитории
         public MainWindow(ITicketRepository ticketRepo, TicketService ticketService, IEmployeeRepository employeeRepo, IEquipmentRepository equipmentRepo)
         {
             InitializeComponent();
@@ -24,196 +28,277 @@ namespace HelpDesk
             _employeeRepo = employeeRepo;
             _equipmentRepo = equipmentRepo;
 
+            //при запуске окна сразу грузим данные
             Loaded += MainWindow_Loaded;
         }
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
+            await RefreshAllDataAsync();
+        }
+
+        //метод для обновления всех данных
+        private async System.Threading.Tasks.Task RefreshAllDataAsync()
+        {
+            //грузим справочники для выпадающих списков
+            var employees = await _employeeRepo.GetAllAsync();
+            CmbAuthor.ItemsSource = employees;
+            if (CmbAuthor.Items.Count > 0)
+            {
+                CmbAuthor.SelectedIndex = 0;
+            }
+
+            var equipment = await _equipmentRepo.GetAllAsync();
+            CmbEquipment.ItemsSource = equipment;
+            if (CmbEquipment.Items.Count > 0)
+            {
+                CmbEquipment.SelectedIndex = 0;
+            }
+
+            //грузим заявки
             await LoadTicketsAsync();
-
-            try
-            {
-                CmbAuthor.ItemsSource = await _employeeRepo.GetAllAsync();
-                CmbEquipment.ItemsSource = await _equipmentRepo.GetAllAsync();
-
-                if (CmbAuthor.Items.Count > 0)
-                {
-                    CmbAuthor.SelectedIndex = 0;
-                }
-
-                if (CmbEquipment.Items.Count > 0)
-                {
-                    CmbEquipment.SelectedIndex = 0;
-                }
-
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка загрузки справочников: {ex.Message}");
-            }
         }
 
         private async System.Threading.Tasks.Task LoadTicketsAsync()
         {
-            try
-            {
-                StatusText.Text = "Загрузка...";
-                _allTickets = (await _ticketRepo.GetAllAsync()).ToList();
-                ApplyFilters();
+            //получаем все заявки и справочники
+            _allTickets = (await _ticketRepo.GetAllAsync()).ToList();
+            var employees = (await _employeeRepo.GetAllAsync()).ToList();
+            var equipment = (await _equipmentRepo.GetAllAsync()).ToList();
 
-                StatusText.Text = $"Загружено заявок: {_allTickets.Count}";
-            }
-            catch (Exception ex)
+            //привязываем имена к заявкам
+            foreach (var ticket in _allTickets)
             {
-                MessageBox.Show($"Ошибка загрузки: {ex.Message}");
-            }
-        }
-
-        private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
-        {
-            await LoadTicketsAsync();
-        }
-
-        private async void BtnCreate_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                if (CmbAuthor.SelectedItem is not Employee selectedAuthor)
+                var author = employees.FirstOrDefault(emp => emp.Id == ticket.AuthorId);
+                if (author != null)
                 {
-                    MessageBox.Show("Выберите автора заявки!");
-                    return;
-                }
-                if (CmbEquipment.SelectedItem is not Equipment selectedEquipment)
-                {
-                    MessageBox.Show("Выберите оборудование!");
-                    return;
-                }
-
-                Priority selectedPriority = Priority.Normal;
-                if (CmbPriority.SelectedItem is System.Windows.Controls.ComboBoxItem item)
-                {
-                    Enum.TryParse(item.Content.ToString(), out selectedPriority);
-                }
-
-                var newTicket = new Ticket
-                {
-                    AuthorId = selectedAuthor.Id,          
-                    EquipmentId = selectedEquipment.Id,     
-                    Title = TxtTitle.Text,
-                    Description = TxtDescription.Text,
-                    Priority = selectedPriority
-                };
-
-                await _ticketService.CreateTicketAsync(newTicket);
-                await LoadTicketsAsync();
-                MessageBox.Show("Заявка успешно создана!");
-
-                TxtTitle.Text = "";
-                TxtDescription.Text = "";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка: {ex.Message}");
-            }
-        }
-
-        private async void BtnChangeStatus_Click(object sender, RoutedEventArgs e)
-        {
-            if (TicketsGrid.SelectedItem is not Ticket selectedTicket)
-            {
-                MessageBox.Show("Выберите заявку в таблице!");
-                return;
-            }
-
-            if (CmbStatus.SelectedItem is not System.Windows.Controls.ComboBoxItem statusItem)
-            {
-                MessageBox.Show("Выберите новый статус из списка!");
-                return;
-            }
-
-            try
-            {
-                Enum.TryParse(statusItem.Content.ToString(), out Status newStatus);
-                await _ticketService.ChangeStatusAsync(selectedTicket.Id, newStatus, 1);
-                await LoadTicketsAsync();
-                MessageBox.Show($"Статус заявки изменен на {newStatus}!");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка смены статуса: {ex.Message}");
-            }
-        }
-        private async void BtnShowHistory_Click(object sender, RoutedEventArgs e)
-        {
-            if (TicketsGrid.SelectedItem is not Ticket selectedTicket)
-            {
-                MessageBox.Show("Выберите заявку в таблице!");
-                return;
-            }
-
-            try
-            {
-                var history = await _ticketRepo.GetStatusHistoryAsync(selectedTicket.Id);
-
-                var sb = new System.Text.StringBuilder();
-                sb.AppendLine($"История изменений заявки #{selectedTicket.Id} ({selectedTicket.Title}):\n");
-
-                if (!history.Any())
-                {
-                    sb.AppendLine("История пуста.");
+                    ticket.AuthorName = author.FullName;
                 }
                 else
                 {
-                    foreach (var item in history)
-                    {
-                        string from = item.FromStatus?.ToString() ?? "Создана";
-                        sb.AppendLine($"{item.ChangedAt:dd.MM.yyyy HH:mm} : {from} -> {item.ToStatus} (Сотрудник ID: {item.ChangedBy})");
-                    }
+                    ticket.AuthorName = "ID " + ticket.AuthorId;
                 }
 
-                MessageBox.Show(sb.ToString(), "История заявки", MessageBoxButton.OK, MessageBoxImage.Information);
+                var eq = equipment.FirstOrDefault(e => e.Id == ticket.EquipmentId);
+                if (eq != null)
+                {
+                    ticket.EquipmentName = eq.Name;
+                }
+                else
+                {
+                    ticket.EquipmentName = "ID " + ticket.EquipmentId;
+                }
+                if (ticket.AssigneeId != null)
+                {
+                    var assignee = employees.FirstOrDefault(emp => emp.Id == ticket.AssigneeId);
+                    if (assignee != null)
+                    {
+                        ticket.AssigneeName = assignee.FullName;
+                    }
+                    else
+                    {
+                        ticket.AssigneeName = "ID " + ticket.AssigneeId;
+                    }
+                }
+                else
+                {
+                    ticket.AssigneeName = "Не назначен";
+                }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка загрузки истории: {ex.Message}");
-            }
+
+
+            ApplyFilters();
+            StatusText.Text = "Загружено заявок: " + _allTickets.Count;
         }
-        private async void BtnOverdue_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                StatusText.Text = "Поиск просроченных...";
-                var overdue = (await _ticketRepo.GetOverdueTicketsAsync()).ToList();
-                TicketsGrid.ItemsSource = overdue;
-                StatusText.Text = $"Просроченных заявок: {overdue.Count}";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка: {ex.Message}");
-            }
-        }
+
+        //метод для фильтрации таблицы
         private void ApplyFilters()
         {
             var filtered = _allTickets.AsEnumerable();
-            if (CmbFilterStatus.SelectedItem is System.Windows.Controls.ComboBoxItem statusItem && statusItem.Content.ToString() != "Все")
+
+            //фильтр по статусу
+            var statusItem = CmbFilterStatus.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            if (statusItem != null)
             {
                 string statusText = statusItem.Content.ToString();
-                filtered = filtered.Where(t => t.Status.ToString() == statusText);
+                if (statusText != "Все")
+                {
+                    filtered = filtered.Where(t => t.Status.ToString() == statusText);
+                }
             }
-            if (CmbFilterPriority.SelectedItem is System.Windows.Controls.ComboBoxItem priorityItem && priorityItem.Content.ToString() != "Все")
+
+            //фильтр по приоритету
+            var priorityItem = CmbFilterPriority.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            if (priorityItem != null)
             {
                 string priorityText = priorityItem.Content.ToString();
-                filtered = filtered.Where(t => t.Priority.ToString() == priorityText);
+                if (priorityText != "Все")
+                {
+                    filtered = filtered.Where(t => t.Priority.ToString() == priorityText);
+                }
             }
+
             TicketsGrid.ItemsSource = filtered.ToList();
         }
-        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+
+        private void Filter_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
-            if (_allTickets == null || _allTickets.Count == 0)
+            if (_allTickets != null)
+            {
+                if (_allTickets.Count > 0)
+                {
+                    ApplyFilters();
+                }
+            }
+        }
+
+        //кнопка обновить список
+        private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
+        {
+            await RefreshAllDataAsync();
+        }
+
+        //кнопка создать заявку
+        private async void BtnCreate_Click(object sender, RoutedEventArgs e)
+        {
+            var author = CmbAuthor.SelectedItem as Employee;
+            var equipment = CmbEquipment.SelectedItem as Equipment;
+
+            if (author == null)
             {
                 return;
             }
-            ApplyFilters();
+            if (equipment == null)
+            {
+                return;
+            }
+
+            var newTicket = new Ticket();
+            newTicket.AuthorId = author.Id;
+            newTicket.EquipmentId = equipment.Id;
+            newTicket.Title = TxtTitle.Text;
+            newTicket.Description = TxtDescription.Text;
+
+            var priorityItem = CmbPriority.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            if (priorityItem != null)
+            {
+                Priority p;
+                if (System.Enum.TryParse(priorityItem.Content.ToString(), out p))
+                {
+                    newTicket.Priority = p;
+                }
+            }
+
+            await _ticketService.CreateTicketAsync(newTicket);
+            await LoadTicketsAsync();
+
+            TxtTitle.Text = "";
+            TxtDescription.Text = "";
+        }
+
+        //кнопка смены статуса
+        private async void BtnChangeStatus_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = TicketsGrid.SelectedItem as Ticket;
+            if (selected == null)
+            {
+                return;
+            }
+
+            var statusItem = CmbStatus.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            if (statusItem == null)
+            {
+                return;
+            }
+
+            Status newStatus;
+            if (System.Enum.TryParse(statusItem.Content.ToString(), out newStatus))
+            {
+                await _ticketService.ChangeStatusAsync(selected.Id, newStatus, 1);
+                await LoadTicketsAsync();
+            }
+        }
+
+        //кнопка показа истории
+        private async void BtnShowHistory_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = TicketsGrid.SelectedItem as Ticket;
+            if (selected == null)
+            {
+                return;
+            }
+
+            var history = await _ticketRepo.GetStatusHistoryAsync(selected.Id);
+
+            string text = "История заявки #" + selected.Id + ":\n\n";
+            if (history.Count() == 0)
+            {
+                text += "История пуста.";
+            }
+            else
+            {
+                foreach (var item in history)
+                {
+                    string from = "Создана";
+                    if (item.FromStatus != null)
+                    {
+                        from = item.FromStatus.ToString();
+                    }
+                    text += item.ChangedAt.ToString("dd.MM.yyyy HH:mm") + " : " + from + " -> " + item.ToStatus + "\n";
+                }
+            }
+
+            MessageBox.Show(text);
+        }
+
+        //кнопка открытия справочников
+        private async void BtnOpenDirectories_Click(object sender, RoutedEventArgs e)
+        {
+            var dirWindow = App.ServiceProvider.GetService(typeof(DirectoriesWindow)) as DirectoriesWindow;
+            if (dirWindow != null)
+            {
+                dirWindow.ShowDialog();
+                await RefreshAllDataAsync();
+            }
+        }
+
+        //кнопка отчета 
+        private async void BtnReport_Click(object sender, RoutedEventArgs e)
+        {
+            string report = await _ticketService.GetStatisticsAsync();
+            MessageBox.Show(report, "Статистика заявок");
+        }
+
+        //кнопка просроченные заявки
+        private async void BtnOverdue_Click(object sender, RoutedEventArgs e)
+        {
+            var overdue = await _ticketRepo.GetOverdueTicketsAsync();
+            TicketsGrid.ItemsSource = overdue;
+            StatusText.Text = "Просроченных заявок: " + overdue.Count();
+        }
+        //кнопка назначения исполнителя
+        private async void BtnAssignExecutor_Click(object sender, RoutedEventArgs e)
+        {
+            //берем выбранную заявку
+            var selected = TicketsGrid.SelectedItem as Ticket;
+            if (selected == null)
+            {
+                MessageBox.Show("Выберите заявку в таблице!");
+                return;
+            }
+
+            //берем выбранного сотрудника из выпадающего списка 
+            var executor = CmbAuthor.SelectedItem as Employee;
+            if (executor == null)
+            {
+                MessageBox.Show("Выберите сотрудника в выпадающем списке автора!");
+                return;
+            }
+
+            //вызываем сервис
+            await _ticketService.AssignExecutorAsync(selected.Id, executor.Id);
+            await LoadTicketsAsync();
+            MessageBox.Show("Исполнитель назначен!");
         }
     }
 }

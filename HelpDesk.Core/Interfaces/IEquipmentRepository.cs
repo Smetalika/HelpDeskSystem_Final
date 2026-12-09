@@ -10,5 +10,7 @@ namespace HelpDesk.Core.Interfaces
     public interface IEquipmentRepository
     {
         Task<IEnumerable<Equipment>> GetAllAsync();
+        Task<int> CreateAsync(Equipment equipment);
+        Task SoftDeleteAsync(int id);
     }
 }

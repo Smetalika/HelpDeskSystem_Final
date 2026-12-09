@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:HelpDesk"
         mc:Ignorable="d"
-        Title="Учёт заявок на ремонт оборудования" Height="650" Width="1200">
+        Title="Учёт заявок на ремонт оборудования" Height="650" Width="1440">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -43,8 +43,9 @@
         <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,10">
             <Button Content="Обновить список" Click="BtnRefresh_Click" Width="120" Height="30" Margin="0,0,10,0"/>
             <TextBlock Text="Новый статус:" VerticalAlignment="Center" Margin="10,0,5,0"/>
-            
-            <ComboBox x:Name="CmbStatus" Width="120" Margin="0,0,10,0">
+            <Button Content="Сменить статус" Click="BtnChangeStatus_Click" Width="120" Height="30"/>
+
+            <ComboBox x:Name="CmbStatus" Width="120" Margin="10,0,10,0">
                 <ComboBoxItem Content="New"/>
                 <ComboBoxItem Content="InProgress"/>
                 <ComboBoxItem Content="Resolved"/>
@@ -69,14 +70,19 @@
                 <ComboBoxItem Content="High"/>
                 <ComboBoxItem Content="Critical"/>
             </ComboBox>
-            <Button Content="Сменить статус" Click="BtnChangeStatus_Click" Width="120" Height="30"/>
             <Button Content="История заявки" Click="BtnShowHistory_Click" Width="120" Height="30" Margin="10,0,0,0"/>
+            <Button Content="Справочники" Click="BtnOpenDirectories_Click" Width="120" Height="30" Margin="10,0,0,0"/>
+            <Button Content="Отчет" Click="BtnReport_Click" Width="70" Height="30" Margin="10,0,0,0"/>
+            <Button Content="Назначить исполнителя" Click="BtnAssignExecutor_Click" Width="140" Height="30" Margin="10,0,0,0"/>
             <Button Content="Просроченные" Click="BtnOverdue_Click" Width="120" Height="30" Margin="10,0,0,0"/>
         </StackPanel>
         <DataGrid x:Name="TicketsGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                 <DataGridTextColumn Header="Заголовок" Binding="{Binding Title}" Width="*"/>
+                <DataGridTextColumn Header="Автор" Binding="{Binding AuthorName}" Width="150"/>
+                <DataGridTextColumn Header="Исполнитель" Binding="{Binding AssigneeName}" Width="150"/>
+                <DataGridTextColumn Header="Оборудование" Binding="{Binding EquipmentName}" Width="150"/>
                 <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="100"/>
                 <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100"/>
                 <DataGridTextColumn Header="Дата создания" Binding="{Binding CreatedAt, StringFormat='dd.MM.yyyy HH:mm'}" Width="130"/>

@@ -1,0 +1,52 @@
+﻿<Window x:Class="HelpDesk.DirectoriesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:HelpDesk"
+        mc:Ignorable="d"
+        Title="DirectoriesWindow" Height="450" Width="800">
+    <Grid Margin="10">
+        <TabControl>
+            <TabItem Header="Сотрудники">
+                <Grid Margin="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="ФИО:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="TxtEmpName" Width="150" Margin="0,0,10,0"/>
+                        <TextBlock Text="Отдел:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="CmbEmpDept" Width="120" Margin="0,0,10,0" DisplayMemberPath="Name"/>
+                        <TextBlock Text="Должность:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="CmbEmpPos" Width="120" Margin="0,0,10,0" DisplayMemberPath="Name"/>
+                        <Button Content="Добавить" Click="BtnAddEmployee_Click" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Удалить выбранного" Click="BtnDeleteEmployee_Click" Width="120"/>
+                    </StackPanel>
+                    <DataGrid x:Name="GridEmployees" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"/>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Оборудование">
+                <Grid Margin="5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="Инв. номер:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="TxtEqInv" Width="100" Margin="0,0,10,0"/>
+                        <TextBlock Text="Название:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="TxtEqName" Width="150" Margin="0,0,10,0"/>
+                        <TextBlock Text="Отдел:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="CmbEqDept" Width="120" Margin="0,0,10,0" DisplayMemberPath="Name"/>
+                        <Button Content="Добавить" Click="BtnAddEquipment_Click" Width="80" Margin="0,0,10,0"/>
+                        <Button Content="Удалить выбранное" Click="BtnDeleteEquipment_Click" Width="120"/>
+                    </StackPanel>
+                    <DataGrid x:Name="GridEquipment" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
