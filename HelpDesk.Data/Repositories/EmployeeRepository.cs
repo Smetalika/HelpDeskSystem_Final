@@ -39,7 +39,6 @@ namespace HelpDesk.Data.Repositories
         {
             using var connection = _connectionFactory.CreateConnection();
             string sql = "SELECT id as Id, full_name as FullName, position_id as PositionId, department_id as DepartmentId, is_deleted as IsDeleted FROM employees WHERE is_deleted = false ORDER BY full_name";
-
             var employees = await connection.QueryAsync<Employee>(sql);
             return employees;
         }

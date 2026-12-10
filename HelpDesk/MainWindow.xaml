@@ -10,6 +10,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -18,16 +19,12 @@
             <StackPanel Orientation="Horizontal" Margin="5">
                 <TextBlock Text="Заголовок:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <TextBox x:Name="TxtTitle" Width="120" Margin="0,0,10,0"/>
-
                 <TextBlock Text="Описание:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <TextBox x:Name="TxtDescription" Width="150" Margin="0,0,10,0"/>
-
                 <TextBlock Text="Автор:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <ComboBox x:Name="CmbAuthor" Width="130" Margin="0,0,10,0" DisplayMemberPath="FullName"/>
-
                 <TextBlock Text="Оборудование:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <ComboBox x:Name="CmbEquipment" Width="130" Margin="0,0,10,0" DisplayMemberPath="Name"/>
-
                 <TextBlock Text="Приоритет:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <ComboBox x:Name="CmbPriority" Width="90" Margin="0,0,10,0" SelectedIndex="1">
                     <ComboBoxItem Content="Low"/>
@@ -37,22 +34,12 @@
                 </ComboBox>
 
                 <Button Content="Создать" Click="BtnCreate_Click" Width="80" Height="25"/>
+                <Button Content="Обновить список" Click="BtnRefresh_Click" Width="120" Height="25" Margin="10,0,0,0"/>
             </StackPanel>
         </GroupBox>
-        
-        <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,10">
-            <Button Content="Обновить список" Click="BtnRefresh_Click" Width="120" Height="30" Margin="0,0,10,0"/>
-            <TextBlock Text="Новый статус:" VerticalAlignment="Center" Margin="10,0,5,0"/>
-            <Button Content="Сменить статус" Click="BtnChangeStatus_Click" Width="120" Height="30"/>
 
-            <ComboBox x:Name="CmbStatus" Width="120" Margin="10,0,10,0">
-                <ComboBoxItem Content="New"/>
-                <ComboBoxItem Content="InProgress"/>
-                <ComboBoxItem Content="Resolved"/>
-                <ComboBoxItem Content="Closed"/>
-                <ComboBoxItem Content="Cancelled"/>
-            </ComboBox>
-            <TextBlock Text="Фильтр по статусу:" VerticalAlignment="Center" Margin="10,0,5,0"/>
+        <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,5">
+            <TextBlock Text="Фильтр по статусу:" VerticalAlignment="Center" Margin="0,0,5,0"/>
             <ComboBox x:Name="CmbFilterStatus" Width="100" Margin="0,0,10,0" SelectionChanged="Filter_Changed">
                 <ComboBoxItem Content="Все" IsSelected="True"/>
                 <ComboBoxItem Content="New"/>
@@ -63,20 +50,35 @@
             </ComboBox>
 
             <TextBlock Text="Приоритет:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-            <ComboBox x:Name="CmbFilterPriority" Width="100" Margin="0,0,10,0" SelectionChanged="Filter_Changed">
+            <ComboBox x:Name="CmbFilterPriority" Width="100" Margin="0,0,20,0" SelectionChanged="Filter_Changed">
                 <ComboBoxItem Content="Все" IsSelected="True"/>
                 <ComboBoxItem Content="Low"/>
                 <ComboBoxItem Content="Normal"/>
                 <ComboBoxItem Content="High"/>
                 <ComboBoxItem Content="Critical"/>
             </ComboBox>
-            <Button Content="История заявки" Click="BtnShowHistory_Click" Width="120" Height="30" Margin="10,0,0,0"/>
-            <Button Content="Справочники" Click="BtnOpenDirectories_Click" Width="120" Height="30" Margin="10,0,0,0"/>
-            <Button Content="Отчет" Click="BtnReport_Click" Width="70" Height="30" Margin="10,0,0,0"/>
-            <Button Content="Назначить исполнителя" Click="BtnAssignExecutor_Click" Width="140" Height="30" Margin="10,0,0,0"/>
-            <Button Content="Просроченные" Click="BtnOverdue_Click" Width="120" Height="30" Margin="10,0,0,0"/>
+
+            <TextBlock Text="Новый статус:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <ComboBox x:Name="CmbStatus" Width="120" Margin="0,0,5,0">
+                <ComboBoxItem Content="New"/>
+                <ComboBoxItem Content="InProgress"/>
+                <ComboBoxItem Content="Resolved"/>
+                <ComboBoxItem Content="Closed"/>
+                <ComboBoxItem Content="Cancelled"/>
+            </ComboBox>
+            <Button Content="Сменить статус" Click="BtnChangeStatus_Click" Width="120" Height="25"/>
         </StackPanel>
-        <DataGrid x:Name="TicketsGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+
+        <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="0,0,0,10">
+            <TextBlock Text="Исполнитель:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <ComboBox x:Name="CmbAssignee" Width="120" Margin="0,0,5,0" DisplayMemberPath="FullName"/>
+            <Button Content="Назначить" Click="BtnAssignExecutor_Click" Width="100" Height="25" Margin="0,0,20,0"/>
+            <Button Content="История заявки" Click="BtnShowHistory_Click" Width="120" Height="25" Margin="500,0,10,0"/>
+            <Button Content="Справочники" Click="BtnOpenDirectories_Click" Width="100" Height="25" Margin="0,0,10,0"/>
+            <Button Content="Отчет" Click="BtnReport_Click" Width="80" Height="25" Margin="0,0,10,0"/>
+            <Button Content="Просроченные" Click="BtnOverdue_Click" Width="110" Height="25"/>
+        </StackPanel>
+        <DataGrid x:Name="TicketsGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                 <DataGridTextColumn Header="Заголовок" Binding="{Binding Title}" Width="*"/>
@@ -89,6 +91,7 @@
                 <DataGridTextColumn Header="Дедлайн" Binding="{Binding SlaDeadline, StringFormat='dd.MM.yyyy HH:mm'}" Width="130"/>
             </DataGrid.Columns>
         </DataGrid>
-        <TextBlock x:Name="StatusText" Grid.Row="3" Margin="0,10,0,0" Foreground="Gray" Text="Готово"/>
+        <TextBlock x:Name="StatusText" Grid.Row="4" Margin="0,10,0,0" Foreground="Gray" Text="Готово"/>
+
     </Grid>
 </Window>

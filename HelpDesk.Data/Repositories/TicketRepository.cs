@@ -61,7 +61,7 @@ namespace HelpDesk.Data.Repositories
         public async Task UpdateAsync(Ticket ticket)
         {
             using var connection = _connectionFactory.CreateConnection();
-            // SQL-команда: перезаписать поля у заявки с конкретным id
+            //SQL-команда перезаписать поля у заявки с конкретным id
             const string sql = @"
                 UPDATE tickets 
                 SET assignee_id = @AssigneeId, 
@@ -89,12 +89,10 @@ namespace HelpDesk.Data.Repositories
             const string sql = @"
                 INSERT INTO ticket_status_history (ticket_id, from_status, to_status, changed_at, changed_by)
                 VALUES (@TicketId, @FromStatus, @ToStatus, @ChangedAt, @ChangedBy)";
-
             var parameters = new DynamicParameters();
             parameters.Add("TicketId", history.TicketId);
-
-            //проверяем: если у заявки был прошлый статус, пишем его текстом.
-            //если это самый первый статус при создании — записываем в базу пустоту (null)
+            //проверяем если у заявки был прошлый статус, пишем его текстом
+            //если это самый первый статус при создании записываем в базу пустоту (null)
             if (history.FromStatus.HasValue)
                 parameters.Add("FromStatus", history.FromStatus.Value.ToString());
             else

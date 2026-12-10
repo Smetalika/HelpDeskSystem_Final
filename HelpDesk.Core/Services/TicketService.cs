@@ -45,17 +45,17 @@ namespace HelpDesk.Core.Services
                     throw new DomainException("Описание не может превышать 2000 символов.");
                 }
             }
-            //проверяем, что приоритет существует
-            if (!Enum.IsDefined(typeof(Priority), ticket.Priority))
-            {
-                throw new DomainException("Неизвестный приоритет.");
-            }
+            //проверяем что приоритет существует
+            //if (!Enum.IsDefined(typeof(Priority), ticket.Priority))
+            //{
+            //    throw new DomainException("Неизвестный приоритет.");
+            //}
             //ставим начальный статус и дату создания
             ticket.Status = Status.New;
             ticket.CreatedAt = DateTimeOffset.UtcNow;
             //сохраняем в базу
             var id = await _ticketRepo.CreateAsync(ticket);
-            //записываем в историю, что заявка создана
+            //записываем в историю что заявка создана
             var history = new StatusHistory();
             history.TicketId = id;
             history.FromStatus = null; //при создании предыдущего статуса нет

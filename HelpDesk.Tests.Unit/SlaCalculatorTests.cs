@@ -20,10 +20,8 @@ namespace HelpDesk.Tests.Unit
         {
             // Arrange
             var createdAt = new DateTimeOffset(2026, 10, 20, 10, 0, 0, TimeSpan.Zero);
-
             // Act
             var deadline = _sut.CalculateSlaDeadline(createdAt, priority);
-
             // Assert
             Assert.Equal(createdAt.AddHours(expectedHours), deadline);
         }

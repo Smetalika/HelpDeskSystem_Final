@@ -8,6 +8,7 @@ namespace HelpDesk.Core.Models;
 
 public class DomainException : Exception
 {
+    //конструктор который принимает сообщение и передает его в базовый класс Exception
     public DomainException(string message) : base(message) { }
 }
 

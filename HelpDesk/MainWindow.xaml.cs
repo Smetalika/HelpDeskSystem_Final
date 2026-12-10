@@ -40,22 +40,19 @@ namespace HelpDesk
         //метод для обновления всех данных
         private async System.Threading.Tasks.Task RefreshAllDataAsync()
         {
-            //грузим справочники для выпадающих списков
+            //автор и оборудование 
             var employees = await _employeeRepo.GetAllAsync();
             CmbAuthor.ItemsSource = employees;
-            if (CmbAuthor.Items.Count > 0)
-            {
-                CmbAuthor.SelectedIndex = 0;
-            }
+            if (CmbAuthor.Items.Count > 0) CmbAuthor.SelectedIndex = 0;
 
             var equipment = await _equipmentRepo.GetAllAsync();
             CmbEquipment.ItemsSource = equipment;
-            if (CmbEquipment.Items.Count > 0)
-            {
-                CmbEquipment.SelectedIndex = 0;
-            }
+            if (CmbEquipment.Items.Count > 0) CmbEquipment.SelectedIndex = 0;
 
-            //грузим заявки
+            //исполнители 
+            CmbAssignee.ItemsSource = employees;
+            if (CmbAssignee.Items.Count > 0) CmbAssignee.SelectedIndex = 0;
+
             await LoadTicketsAsync();
         }
 
@@ -105,7 +102,6 @@ namespace HelpDesk
                     ticket.AssigneeName = "Не назначен";
                 }
             }
-
 
             ApplyFilters();
             StatusText.Text = "Загружено заявок: " + _allTickets.Count;
@@ -179,11 +175,11 @@ namespace HelpDesk
             newTicket.Title = TxtTitle.Text;
             newTicket.Description = TxtDescription.Text;
 
-            var priorityItem = CmbPriority.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            var priorityItem = CmbPriority.SelectedItem as ComboBoxItem;
             if (priorityItem != null)
             {
-                Priority p;
-                if (System.Enum.TryParse(priorityItem.Content.ToString(), out p))
+                Priority p;//перечисление из Enums
+                if (System.Enum.TryParse(priorityItem.Content.ToString(), out p))//получаем через контент строку типа Low
                 {
                     newTicket.Priority = p;
                 }
@@ -286,16 +282,14 @@ namespace HelpDesk
                 MessageBox.Show("Выберите заявку в таблице!");
                 return;
             }
-
             //берем выбранного сотрудника из выпадающего списка 
-            var executor = CmbAuthor.SelectedItem as Employee;
+            var executor = CmbAssignee.SelectedItem as Employee;
             if (executor == null)
             {
-                MessageBox.Show("Выберите сотрудника в выпадающем списке автора!");
+                MessageBox.Show("Выберите исполнителя из списка!");
                 return;
             }
 
-            //вызываем сервис
             await _ticketService.AssignExecutorAsync(selected.Id, executor.Id);
             await LoadTicketsAsync();
             MessageBox.Show("Исполнитель назначен!");
